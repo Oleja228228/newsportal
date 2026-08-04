@@ -2,11 +2,12 @@ package com.newsportal.news_portal.controller;
 
 import com.newsportal.news_portal.entity.News;
 import com.newsportal.news_portal.service.NewsService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/news")
@@ -21,5 +22,18 @@ public class NewsController {
     @GetMapping
     public List<News> getAllNews(){
         return newsService.getAllNews();
+    }
+
+    @GetMapping("/{id}")
+    public Optional<News> getNewsById(@PathVariable("id") Long id){
+        return newsService.getNewsById(id);
+    }
+
+    @PostMapping
+    public ResponseEntity<News> addNews(@RequestBody News news) {
+        News savedNews = newsService.saveNews(news);
+        URI location = URI.create("/news/" + savedNews.getId());
+
+        return ResponseEntity.created(location).body(savedNews);
     }
 }
