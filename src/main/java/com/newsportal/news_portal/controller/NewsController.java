@@ -25,7 +25,7 @@ public class NewsController {
     }
 
     @GetMapping("/{id}")
-    public Optional<News> getNewsById(@PathVariable("id") Long id){
+    public News getNewsById(@PathVariable("id") Long id){
         return newsService.getNewsById(id);
     }
 

@@ -1,6 +1,7 @@
 package com.newsportal.news_portal.service;
 
 import com.newsportal.news_portal.entity.News;
+import com.newsportal.news_portal.exception.NewsNotFoundException;
 import com.newsportal.news_portal.repository.NewsRepository;
 import org.springframework.stereotype.Service;
 
@@ -20,11 +21,12 @@ public class NewsService {
         return newsRepository.findAll();
     }
 
-    public Optional<News> getNewsById(Long id){
+    public News getNewsById(Long id){
         if(id <= 0)
             throw new IllegalArgumentException();
 
-        return newsRepository.findById(id);
+        return  newsRepository.findById(id).orElseThrow(() ->
+                new NewsNotFoundException("News not found"));
     }
 
     public News saveNews(News news){
@@ -34,8 +36,7 @@ public class NewsService {
     public void deleteNewsById(Long id){
         if(id <= 0)
             throw new IllegalArgumentException();
-        getNewsById(id).orElseThrow(() ->
-                new IllegalArgumentException());
+        getNewsById(id);
         newsRepository.deleteById(id);
     }
 
@@ -43,8 +44,7 @@ public class NewsService {
         if(id <= 0)
             throw new IllegalArgumentException();
 
-        News oldNews = getNewsById(id).orElseThrow(() ->
-                new IllegalArgumentException());
+        News oldNews = getNewsById(id);
         oldNews.setTitle(news.getTitle());
         oldNews.setContent(news.getContent());
         return saveNews(oldNews);
