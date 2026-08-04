@@ -1,9 +1,6 @@
 package com.newsportal.news_portal.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
 import java.time.LocalDateTime;
@@ -15,12 +12,19 @@ public class News {
     @GeneratedValue
     private Long id;
     @NotBlank
+    @Column(nullable = false)
     private String title;
     @NotBlank
+    @Column(nullable = false)
     private String content;
     private LocalDateTime createdAt;
 
     public News(){}
+
+    @PrePersist
+    public void initializeCreatedAt(){
+        this.createdAt = LocalDateTime.now();
+    }
 
     public void setTitle(String title) {
         this.title = title;
@@ -46,9 +50,6 @@ public class News {
         return createdAt;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt){
-        this.createdAt = createdAt;
-    }
 }
 
 

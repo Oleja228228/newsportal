@@ -1,6 +1,9 @@
 package com.newsportal.news_portal.controller;
 
+import com.newsportal.news_portal.dto.NewsRequest;
+import com.newsportal.news_portal.dto.NewsResponse;
 import com.newsportal.news_portal.entity.News;
+import com.newsportal.news_portal.mapper.NewsMapper;
 import com.newsportal.news_portal.service.NewsService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -8,34 +11,36 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/news")
 public class NewsController {
-
+    private final NewsMapper newsMapper;
     private final NewsService newsService;
 
-    public NewsController(NewsService newsService){
+    public NewsController(NewsService newsService, NewsMapper newsMapper){
         this.newsService = newsService;
+        this.newsMapper = newsMapper;
     }
 
     @GetMapping
-    public List<News> getAllNews(){
-        return newsService.getAllNews();
+    public List<NewsResponse> getAllNews(){
+        return newsService.getAllNews().stream().map(x -> newsMapper.toResponse(x)).toList();
     }
 
     @GetMapping("/{id}")
-    public News getNewsById(@PathVariable("id") Long id){
-        return newsService.getNewsById(id);
+    public NewsResponse getNewsById(@PathVariable("id") Long id){
+        return newsMapper.toResponse(newsService.getNewsById(id));
     }
 
     @PostMapping
-    public ResponseEntity<News> addNews(@Valid @RequestBody News news) {
+    public ResponseEntity<NewsResponse> addNews(@Valid @RequestBody NewsRequest request) {
+        News news = newsMapper.toEntity(request);
         News savedNews = newsService.saveNews(news);
+        NewsResponse response = newsMapper.toResponse(savedNews);
         URI location = URI.create("/news/" + savedNews.getId());
 
-        return ResponseEntity.created(location).body(savedNews);
+        return ResponseEntity.created(location).body(response);
     }
 
     @DeleteMapping("/{id}")
@@ -45,8 +50,11 @@ public class NewsController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<News> updateNews(@PathVariable("id") Long id,@Valid @RequestBody News news){
-        News updateNews = newsService.updateNews(id, news);
-        return ResponseEntity.ok(updateNews);
+    public ResponseEntity<NewsResponse> updateNews(@PathVariable("id") Long id,@Valid @RequestBody NewsRequest request){
+        News updateNews = newsService.updateNews(
+                id,
+                newsMapper.toEntity(request)
+        );
+        return ResponseEntity.ok(newsMapper.toResponse(updateNews));
     }
 }
