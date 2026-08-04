@@ -36,4 +36,16 @@ public class NewsController {
 
         return ResponseEntity.created(location).body(savedNews);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteNewsById(@PathVariable("id") Long id){
+        newsService.deleteNewsById(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<News> updateNews(@PathVariable("id") Long id, @RequestBody News news){
+        News updateNews = newsService.updateNews(id, news);
+        return ResponseEntity.ok(updateNews);
+    }
 }
