@@ -2,6 +2,7 @@ package com.newsportal.news_portal.controller;
 
 import com.newsportal.news_portal.entity.News;
 import com.newsportal.news_portal.service.NewsService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,7 +31,7 @@ public class NewsController {
     }
 
     @PostMapping
-    public ResponseEntity<News> addNews(@RequestBody News news) {
+    public ResponseEntity<News> addNews(@Valid @RequestBody News news) {
         News savedNews = newsService.saveNews(news);
         URI location = URI.create("/news/" + savedNews.getId());
 
@@ -44,7 +45,7 @@ public class NewsController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<News> updateNews(@PathVariable("id") Long id, @RequestBody News news){
+    public ResponseEntity<News> updateNews(@PathVariable("id") Long id,@Valid @RequestBody News news){
         News updateNews = newsService.updateNews(id, news);
         return ResponseEntity.ok(updateNews);
     }
