@@ -1,7 +1,11 @@
 package com.newsportal.news_portal.service;
 
+import com.newsportal.news_portal.entity.News;
 import com.newsportal.news_portal.repository.NewsRepository;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class NewsService {
@@ -11,4 +15,40 @@ public class NewsService {
     public NewsService(NewsRepository newsRepository){
         this.newsRepository = newsRepository;
     }
+
+    public List<News> getAllNews(){
+        return newsRepository.findAll();
+    }
+
+    public Optional<News> getNewsById(Long id){
+        if(id <= 0)
+            throw new IllegalArgumentException();
+
+        return newsRepository.findById(id);
+    }
+
+    public News saveNews(News news){
+        return newsRepository.save(news);
+    }
+
+    public void deleteNewsById(Long id){
+        if(id <= 0)
+            throw new IllegalArgumentException();
+        getNewsById(id).orElseThrow(() ->
+                new IllegalArgumentException());
+        newsRepository.deleteById(id);
+    }
+
+    public News updateNews(Long id, News news){
+        if(id <= 0)
+            throw new IllegalArgumentException();
+
+        News oldNews = getNewsById(id).orElseThrow(() ->
+                new IllegalArgumentException());
+        oldNews.setTitle(news.getTitle());
+        oldNews.setContent(news.getContent());
+        return saveNews(oldNews);
+    }
+
+
 }
