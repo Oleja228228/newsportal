@@ -2,30 +2,41 @@ package com.newsportal.news_portal.controller;
 
 import com.newsportal.news_portal.dto.NewsRequest;
 import com.newsportal.news_portal.dto.NewsResponse;
+import com.newsportal.news_portal.dto.PageResponse;
 import com.newsportal.news_portal.entity.News;
 import com.newsportal.news_portal.mapper.NewsMapper;
+import com.newsportal.news_portal.mapper.PageMapper;
 import com.newsportal.news_portal.service.NewsService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
-import java.util.List;
 
 @RestController
 @RequestMapping("/news")
 public class NewsController {
     private final NewsMapper newsMapper;
     private final NewsService newsService;
+    private final PageMapper pageMapper;
 
-    public NewsController(NewsService newsService, NewsMapper newsMapper){
+    public NewsController(NewsService newsService, NewsMapper newsMapper, PageMapper pageMapper){
         this.newsService = newsService;
         this.newsMapper = newsMapper;
+        this.pageMapper = pageMapper;
     }
 
     @GetMapping
-    public List<NewsResponse> getAllNews(){
-        return newsService.getAllNews().stream().map(x -> newsMapper.toResponse(x)).toList();
+    public PageResponse<NewsResponse> getAllNews(@PageableDefault(size = 10, sort = {"createdAt"}, direction = Sort.Direction.DESC) Pageable pageable){
+        Page<News> newsPage = newsService.getAllNews(pageable);
+
+        Page<NewsResponse> responsePage = newsPage.map(newsMapper::toResponse);
+
+        return pageMapper.toResponse(responsePage);
     }
 
     @GetMapping("/{id}")
@@ -36,7 +47,7 @@ public class NewsController {
     @PostMapping
     public ResponseEntity<NewsResponse> addNews(@Valid @RequestBody NewsRequest request) {
         News news = newsMapper.toEntity(request);
-        News savedNews = newsService.saveNews(news);
+        News savedNews = newsService.savedNewsWithCategories(news, request.getCategoryIds());
         NewsResponse response = newsMapper.toResponse(savedNews);
         URI location = URI.create("/news/" + savedNews.getId());
 

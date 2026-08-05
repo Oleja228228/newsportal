@@ -1,12 +1,16 @@
 package com.newsportal.news_portal.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+
+import java.util.List;
 
 public class NewsRequest {
     @NotBlank
     private String title;
     @NotBlank
     private String content;
+    private List<Long> categoryIds;
 
     public NewsRequest(){}
 
@@ -26,4 +30,11 @@ public class NewsRequest {
         this.content = content;
     }
 
+    public List<Long> getCategoryIds() {
+        return categoryIds;
+    }
+
+    public void setCategoryIds(List<Long> categoryIds) {
+        this.categoryIds = categoryIds;
+    }
 }

@@ -4,12 +4,13 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "news")
 public class News {
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
     @NotBlank
     @Column(nullable = false)
@@ -17,13 +18,22 @@ public class News {
     @NotBlank
     @Column(nullable = false)
     private String content;
+    @Column(nullable = false)
     private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    @OneToMany(mappedBy = "news")
+    private List<NewsCategory> newsCategories;
 
     public News(){}
 
     @PrePersist
     public void initializeCreatedAt(){
         this.createdAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    public void initializeUpdatedAt(){
+        this.updatedAt = LocalDateTime.now();
     }
 
     public void setTitle(String title) {
@@ -50,6 +60,9 @@ public class News {
         return createdAt;
     }
 
+    public LocalDateTime getUpdatedAt(){
+        return updatedAt;
+    }
 }
 
 

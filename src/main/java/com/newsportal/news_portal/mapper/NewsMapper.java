@@ -18,6 +18,7 @@ public class NewsMapper {
         response.setTitle(news.getTitle());
         response.setId(news.getId());
         response.setCreatedAt(news.getCreatedAt());
+        response.setUpdatedAt(news.getUpdatedAt());
         return response;
     }
 
