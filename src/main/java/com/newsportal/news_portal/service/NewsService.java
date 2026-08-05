@@ -45,22 +45,18 @@ public class NewsService {
     }
 
     public void deleteNewsById(Long id){
-        if(id <= 0)
-            throw new IllegalArgumentException();
         getNewsById(id);
         newsRepository.deleteById(id);
     }
 
     public News updateNews(Long id, News news){
-        if(id <= 0)
-            throw new IllegalArgumentException();
-
         News oldNews = getNewsById(id);
         oldNews.setTitle(news.getTitle());
         oldNews.setContent(news.getContent());
         return saveNews(oldNews);
     }
 
+    @Transactional
     public News savedNewsWithCategories(News news, List<Long> categoryIds){
         News savedNews = saveNews(news);
         if(categoryIds != null) {

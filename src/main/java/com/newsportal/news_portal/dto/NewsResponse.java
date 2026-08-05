@@ -1,6 +1,7 @@
 package com.newsportal.news_portal.dto;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class NewsResponse {
     private Long id;
@@ -8,6 +9,7 @@ public class NewsResponse {
     private String content;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private List<CategoryResponse> categoryResponses;
 
     public NewsResponse(){}
 
@@ -49,5 +51,13 @@ public class NewsResponse {
 
     public LocalDateTime getUpdatedAt(){
         return updatedAt;
+    }
+
+    public List<CategoryResponse> getCategoryResponses() {
+        return categoryResponses;
+    }
+
+    public void setCategoryResponses(List<CategoryResponse> categoryResponses) {
+        this.categoryResponses = categoryResponses;
     }
 }

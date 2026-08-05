@@ -63,6 +63,14 @@ public class News {
     public LocalDateTime getUpdatedAt(){
         return updatedAt;
     }
+
+    public List<NewsCategory> getNewsCategories() {
+        return newsCategories;
+    }
+
+    public void setNewsCategories(List<NewsCategory> newsCategories) {
+        this.newsCategories = newsCategories;
+    }
 }
 
 

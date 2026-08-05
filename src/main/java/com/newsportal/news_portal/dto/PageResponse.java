@@ -1,6 +1,5 @@
 package com.newsportal.news_portal.dto;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class PageResponse<T> {

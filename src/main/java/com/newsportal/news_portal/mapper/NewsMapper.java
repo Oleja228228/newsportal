@@ -1,13 +1,23 @@
 package com.newsportal.news_portal.mapper;
 
+import com.newsportal.news_portal.dto.CategoryResponse;
 import com.newsportal.news_portal.dto.NewsRequest;
 import com.newsportal.news_portal.dto.NewsResponse;
+import com.newsportal.news_portal.entity.Category;
 import com.newsportal.news_portal.entity.News;
+import com.newsportal.news_portal.entity.NewsCategory;
 import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Component
 public class NewsMapper {
+    private final CategoryMapper categoryMapper;
 
+    public NewsMapper(CategoryMapper categoryMapper){
+        this.categoryMapper = categoryMapper;
+    }
 
     public NewsResponse toResponse(News news){
         if(news == null)
@@ -31,5 +41,17 @@ public class NewsMapper {
         news.setTitle(request.getTitle());
 
         return news;
+    }
+
+    public List<CategoryResponse> getCategoriesWithNews(News news){
+        List<NewsCategory> categories =  news.getNewsCategories();
+
+        List<CategoryResponse> responses = new ArrayList<>();
+        for(NewsCategory newsCategory : categories){
+            responses.add(categoryMapper.toResponse(newsCategory.getCategory()));
+
+        }
+        return responses;
+
     }
 }
