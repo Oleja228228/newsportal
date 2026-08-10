@@ -31,8 +31,16 @@ public class NewsController {
     }
 
     @GetMapping
-    public PageResponse<NewsResponse> getAllNews(@PageableDefault(size = 10, sort = {"createdAt"}, direction = Sort.Direction.DESC) Pageable pageable){
-        Page<News> newsPage = newsService.getAllNews(pageable);
+    public PageResponse<NewsResponse> getAllNews(@RequestParam(required = false) Long categoryId,
+            @PageableDefault(size = 10, sort = {"createdAt"}
+            , direction = Sort.Direction.DESC) Pageable pageable){
+        Page<News> newsPage;
+
+        if(categoryId == null){
+            newsPage = newsService.getAllNews(pageable);
+        }else{
+            newsPage = newsService.getNewsByCategory(categoryId, pageable);
+        }
 
         Page<NewsResponse> responsePage = newsPage.map(newsMapper::toResponse);
 
@@ -61,10 +69,12 @@ public class NewsController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<NewsResponse> updateNews(@PathVariable("id") Long id,@Valid @RequestBody NewsRequest request){
+    public ResponseEntity<NewsResponse> updateNews(@PathVariable("id") Long id
+            ,@Valid @RequestBody NewsRequest request){
         News updateNews = newsService.updateNews(
                 id,
-                newsMapper.toEntity(request)
+                newsMapper.toEntity(request),
+                request.getCategoryIds()
         );
         return ResponseEntity.ok(newsMapper.toResponse(updateNews));
     }

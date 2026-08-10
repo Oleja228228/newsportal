@@ -3,17 +3,22 @@ package com.newsportal.news_portal.service;
 import com.newsportal.news_portal.entity.Category;
 import com.newsportal.news_portal.exception.CategoryNotFoundException;
 import com.newsportal.news_portal.repository.CategoryRepository;
+import com.newsportal.news_portal.repository.NewsCategoryRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
+    private final NewsCategoryRepository newsCategoryRepository;
 
-    public CategoryService(CategoryRepository categoryRepository){
+    public CategoryService(CategoryRepository categoryRepository
+    , NewsCategoryRepository newsCategoryRepository){
         this.categoryRepository =categoryRepository;
+        this.newsCategoryRepository =newsCategoryRepository;
     }
 
     public Page<Category> getAllCategories(Pageable pageable){
@@ -32,8 +37,10 @@ public class CategoryService {
         return categoryRepository.save(category);
     }
 
+    @Transactional
     public void deleteCategoryById(Long id){
         getCategoryById(id);
+        newsCategoryRepository.deleteByCategory_Id(id);
         categoryRepository.deleteById(id);
     }
 

@@ -3,6 +3,7 @@ package com.newsportal.news_portal.service;
 import com.newsportal.news_portal.entity.Category;
 import com.newsportal.news_portal.entity.News;
 import com.newsportal.news_portal.entity.NewsCategory;
+import com.newsportal.news_portal.exception.CategoryNotFoundException;
 import com.newsportal.news_portal.exception.NewsNotFoundException;
 import com.newsportal.news_portal.repository.CategoryRepository;
 import com.newsportal.news_portal.repository.NewsCategoryRepository;
@@ -44,15 +45,33 @@ public class NewsService {
         return newsRepository.save(news);
     }
 
+    @Transactional
     public void deleteNewsById(Long id){
         getNewsById(id);
+        newsCategoryRepository.deleteByNews_Id(id);
         newsRepository.deleteById(id);
     }
 
-    public News updateNews(Long id, News news){
+    @Transactional
+    public News updateNews(Long id, News news, List<Long> categoriesId) {
         News oldNews = getNewsById(id);
         oldNews.setTitle(news.getTitle());
         oldNews.setContent(news.getContent());
+        if (categoriesId == null) {
+            return saveNews(oldNews);
+        } else if (categoriesId.isEmpty()) {
+            newsCategoryRepository.deleteByNews_Id(oldNews.getId());
+        } else {
+            newsCategoryRepository.deleteByNews_Id(oldNews.getId());
+            for (Long categoryId : categoriesId) {
+                Category category = categoryRepository.findById(categoryId).orElseThrow(() ->
+                        new CategoryNotFoundException("Category not found"));
+                NewsCategory newsCategory = new NewsCategory();
+                newsCategory.setNews(oldNews);
+                newsCategory.setCategory(category);
+                newsCategoryRepository.save(newsCategory);
+            }
+        }
         return saveNews(oldNews);
     }
 
@@ -72,6 +91,13 @@ public class NewsService {
         }
         return savedNews;
 
+    }
+
+    public Page<News> getNewsByCategory(Long categoryId, Pageable pageable){
+        if(categoryId <= 0)
+            throw new IllegalArgumentException();
+
+        return newsRepository.findByNewsCategories_Category_Id(categoryId, pageable);
     }
 
 

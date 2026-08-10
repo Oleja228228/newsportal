@@ -3,7 +3,6 @@ package com.newsportal.news_portal.mapper;
 import com.newsportal.news_portal.dto.CategoryResponse;
 import com.newsportal.news_portal.dto.NewsRequest;
 import com.newsportal.news_portal.dto.NewsResponse;
-import com.newsportal.news_portal.entity.Category;
 import com.newsportal.news_portal.entity.News;
 import com.newsportal.news_portal.entity.NewsCategory;
 import org.springframework.stereotype.Component;
@@ -29,6 +28,7 @@ public class NewsMapper {
         response.setId(news.getId());
         response.setCreatedAt(news.getCreatedAt());
         response.setUpdatedAt(news.getUpdatedAt());
+        response.setCategoryResponses(getCategoriesWithNews(news));
         return response;
     }
 
