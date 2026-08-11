@@ -3,6 +3,7 @@ package com.newsportal.news_portal.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -15,7 +16,7 @@ public class Category {
     @Column(nullable = false)
     private String name;
     @OneToMany(mappedBy = "category")
-    private List<NewsCategory> newsCategories;
+    private List<NewsCategory> newsCategories = new ArrayList<>();
 
     public Category(){}
 

@@ -28,14 +28,29 @@ public class NewsService {
         this.newsCategoryRepository =newsCategoryRepository;
     }
 
-    public Page<News> getAllNews(Pageable pageable){
-        return newsRepository.findAll(pageable);
+    public Page<News> getNews(String search, Long categoryId, Pageable pageable){
+        if(categoryId != null && categoryId <= 0)
+            throw new IllegalArgumentException("Invalid id");
+
+        boolean hasSearch = search != null && !search.isBlank();
+        if (search != null)
+            search = search.trim();
+
+        if(!hasSearch && categoryId == null){
+            return newsRepository.findAll(pageable);
+        }else if(hasSearch && categoryId == null){
+            return newsRepository.findAllByTitleContainingOrContentContaining(search, search, pageable);
+        }else if(!hasSearch && categoryId != null){
+            return newsRepository.findByNewsCategories_Category_Id(categoryId, pageable);
+        }else{
+            return newsRepository.findBySearchWithCategoryId(search, categoryId, pageable);
+        }
     }
 
 
     public News getNewsById(Long id){
         if(id <= 0)
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Invalid id");
 
         return  newsRepository.findById(id).orElseThrow(() ->
                 new NewsNotFoundException("News not found"));
@@ -81,7 +96,7 @@ public class NewsService {
         if(categoryIds != null) {
             for (Long categoryId : categoryIds) {
                 Category category = categoryRepository.findById(categoryId).orElseThrow(() ->
-                        new IllegalArgumentException());
+                        new CategoryNotFoundException("Category not found"));
                 NewsCategory newsCategory = new NewsCategory();
                 newsCategory.setNews(savedNews);
                 newsCategory.setCategory(category);
@@ -92,13 +107,5 @@ public class NewsService {
         return savedNews;
 
     }
-
-    public Page<News> getNewsByCategory(Long categoryId, Pageable pageable){
-        if(categoryId <= 0)
-            throw new IllegalArgumentException();
-
-        return newsRepository.findByNewsCategories_Category_Id(categoryId, pageable);
-    }
-
 
 }

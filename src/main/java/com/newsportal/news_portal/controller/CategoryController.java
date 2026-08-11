@@ -7,6 +7,10 @@ import com.newsportal.news_portal.entity.Category;
 import com.newsportal.news_portal.mapper.CategoryMapper;
 import com.newsportal.news_portal.mapper.PageMapper;
 import com.newsportal.news_portal.service.CategoryService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,8 +32,15 @@ public class CategoryController {
         this.pageMapper = pageMapper;
     }
 
+    @Operation(
+            summary = "Get all categories",
+            description = "Return list of all categories"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "category found")
+    })
     @GetMapping
-    public PageResponse<CategoryResponse> getAllCategories(Pageable pageable){
+    public PageResponse<CategoryResponse> getAllCategories(@Parameter(hidden = true) Pageable pageable){
         Page<Category> categoryPage = categoryService.getAllCategories(pageable);
 
         Page<CategoryResponse> responsePage = categoryPage.map(categoryMapper::toResponse);
@@ -37,12 +48,28 @@ public class CategoryController {
         return pageMapper.toResponse(responsePage);
 
     }
-
+    @Operation(
+            summary = "Get category by ID",
+            description = "Return a single category by ID"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Category found"),
+            @ApiResponse(responseCode = "400", description = "Invalid ID"),
+            @ApiResponse(responseCode = "404", description = "Category not found")
+    })
     @GetMapping("/{id}")
     public CategoryResponse getCategoryById(@PathVariable("id") Long id){
         return categoryMapper.toResponse(categoryService.getCategoryById(id));
     }
 
+    @Operation(
+            summary = "Create category",
+            description = "Creates a new news category"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "category created"),
+            @ApiResponse(responseCode = "400", description = "Bad request parameters")
+    })
     @PostMapping
     public ResponseEntity<CategoryResponse> addCategory(@Valid @RequestBody CategoryRequest request){
         Category category =  categoryMapper.toEntity(request);
@@ -53,12 +80,30 @@ public class CategoryController {
 
     }
 
+    @Operation(
+            summary = "Delete category",
+            description = "Delete category by ID"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Category deleted"),
+            @ApiResponse(responseCode = "400", description = "Invalid ID"),
+            @ApiResponse(responseCode = "404", description = "Category not found")
+    })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCategoryById(@PathVariable("id") Long id){
         categoryService.deleteCategoryById(id);
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(
+            summary = "Update category",
+            description = "Update category by ID"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Category updated"),
+            @ApiResponse(responseCode = "400", description = "Invalid ID"),
+            @ApiResponse(responseCode = "404", description = "Category not found")
+    })
     @PutMapping("/{id}")
     public ResponseEntity<CategoryResponse> updateCategory(@PathVariable("id") Long id, @Valid @RequestBody CategoryRequest request){
         Category category = categoryService.updateCategory(id, categoryMapper.toEntity(request));

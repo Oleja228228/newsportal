@@ -26,6 +26,9 @@ public class CategoryService {
     }
 
     public Category getCategoryById(Long id){
+        if(id <= 0)
+            throw new IllegalArgumentException("Invalid id");
+
         return categoryRepository.findById(id).orElseThrow(() ->
                 new CategoryNotFoundException("Category is not found"));
     }
