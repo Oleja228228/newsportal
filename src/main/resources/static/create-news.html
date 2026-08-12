@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create News</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>Create News</h1>
+    <a href="/">← Все новости</a>
+</header>
+
+<main>
+
+    <form id="news-form">
+
+        <label for="title">Заголовок</label>
+        <input
+                type="text"
+                id="title"
+                required
+        >
+
+        <label for="content">Текст новости</label>
+        <textarea
+                id="content"
+                rows="8"
+                required
+        ></textarea>
+
+        <label for="categoryIds">
+            ID категорий
+        </label>
+
+        <input
+                type="text"
+                id="categoryIds"
+                placeholder="Например: 54, 55"
+        >
+
+        <button type="submit">
+            Создать новость
+        </button>
+
+    </form>
+
+    <p id="message"></p>
+
+</main>
+
+<script src="create-news.js"></script>
+
+</body>
+</html>
