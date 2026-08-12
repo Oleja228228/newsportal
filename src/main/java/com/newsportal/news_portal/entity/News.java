@@ -24,6 +24,17 @@ public class News {
     private LocalDateTime updatedAt;
     @OneToMany(mappedBy = "news")
     private List<NewsCategory> newsCategories = new ArrayList<>();
+    @ManyToOne
+    @JoinColumn(name = "author_id", nullable = false)
+    private User author;
+
+    public User getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(User author) {
+        this.author = author;
+    }
 
     public News(){}
 
