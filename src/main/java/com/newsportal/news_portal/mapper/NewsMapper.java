@@ -13,9 +13,11 @@ import java.util.List;
 @Component
 public class NewsMapper {
     private final CategoryMapper categoryMapper;
+    public final UserMapper userMapper;
 
-    public NewsMapper(CategoryMapper categoryMapper){
+    public NewsMapper(CategoryMapper categoryMapper, UserMapper userMapper){
         this.categoryMapper = categoryMapper;
+        this.userMapper = userMapper;
     }
 
     public NewsResponse toResponse(News news){
@@ -29,6 +31,7 @@ public class NewsMapper {
         response.setCreatedAt(news.getCreatedAt());
         response.setUpdatedAt(news.getUpdatedAt());
         response.setCategoryResponses(getCategoriesWithNews(news));
+        response.setAuthor(userMapper.toResponse(news.getAuthor()));
         return response;
     }
 

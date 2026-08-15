@@ -68,7 +68,8 @@ public class CategoryController {
     )
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "category created"),
-            @ApiResponse(responseCode = "400", description = "Bad request parameters")
+            @ApiResponse(responseCode = "400", description = "Bad request parameters"),
+            @ApiResponse(responseCode = "403", description = "Access denied")
     })
     @PostMapping
     public ResponseEntity<CategoryResponse> addCategory(@Valid @RequestBody CategoryRequest request){
@@ -87,7 +88,8 @@ public class CategoryController {
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Category deleted"),
             @ApiResponse(responseCode = "400", description = "Invalid ID"),
-            @ApiResponse(responseCode = "404", description = "Category not found")
+            @ApiResponse(responseCode = "404", description = "Category not found"),
+            @ApiResponse(responseCode = "403", description = "Access denied")
     })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCategoryById(@PathVariable("id") Long id){
@@ -102,7 +104,8 @@ public class CategoryController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Category updated"),
             @ApiResponse(responseCode = "400", description = "Invalid ID"),
-            @ApiResponse(responseCode = "404", description = "Category not found")
+            @ApiResponse(responseCode = "404", description = "Category not found"),
+            @ApiResponse(responseCode = "403", description = "Access denied")
     })
     @PutMapping("/{id}")
     public ResponseEntity<CategoryResponse> updateCategory(@PathVariable("id") Long id, @Valid @RequestBody CategoryRequest request){

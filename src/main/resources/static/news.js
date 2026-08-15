@@ -1,67 +1,178 @@
-const params = new URLSearchParams(window.location.search);
-const id = params.get("id");
-
 const newsContainer = document.getElementById("news");
-const deleteButton = document.getElementById("delete-button");
 const editButton = document.getElementById("edit-button");
+const deleteButton = document.getElementById("delete-button");
 const message = document.getElementById("message");
 
-editButton.href = `/edit-news.html?id=${id}`;
+const params = new URLSearchParams(window.location.search);
+const newsId = params.get("id");
 
-if (!id) {
+let currentUser = null;
+let currentNews = null;
 
-    newsContainer.innerHTML = "<p>Новость не найдена.</p>";
-    deleteButton.style.display = "none";
 
-} else {
+// ===============================
+// Получение новости
+// ===============================
 
-    fetch(`/news/${id}`)
-        .then(response => {
+async function loadNews() {
 
-            if (!response.ok) {
-                throw new Error("Новость не найдена");
-            }
+    if (!newsId || Number(newsId) <= 0) {
 
-            return response.json();
-        })
-        .then(news => {
+        showError("Некорректный ID новости");
+        return;
+    }
 
-            const categories = news.categoryResponses
-                .map(category => category.name)
-                .join(", ");
+    try {
 
-            newsContainer.innerHTML = `
-                <h2>${news.title}</h2>
+        const response = await fetch(`/news/${newsId}`);
 
-                <p class="content">
-                    ${news.content}
-                </p>
+        if (response.status === 404) {
 
-                <p class="categories">
-                    ${categories || "Без категории"}
-                </p>
+            showError("Новость не найдена");
+            return;
+        }
 
-                <small>
-                    ${formatDate(news.createdAt)}
-                </small>
-            `;
-        })
-        .catch(error => {
+        if (!response.ok) {
 
-            newsContainer.innerHTML = `
-                <p class="error">
-                    Не удалось загрузить новость.
-                </p>
-            `;
+            showError("Не удалось загрузить новость");
+            return;
+        }
 
-            deleteButton.style.display = "none";
+        currentNews = await response.json();
 
-            console.error(error);
-        });
+        displayNews();
+
+        await loadCurrentUser();
+
+    } catch (error) {
+
+        console.error(error);
+
+        showError("Не удалось подключиться к серверу");
+    }
 }
 
 
-deleteButton.addEventListener("click", () => {
+// ===============================
+// Отображение новости
+// ===============================
+
+function displayNews() {
+
+    newsContainer.innerHTML = `
+        <h1>${escapeHtml(currentNews.title)}</h1>
+
+        <div class="news-meta">
+
+            <p>
+                Автор:
+                ${escapeHtml(currentNews.author.username)}
+            </p>
+
+            <p>
+                Дата:
+                ${formatDate(currentNews.createdAt)}
+            </p>
+
+        </div>
+
+        <div class="news-content">
+            ${escapeHtml(currentNews.content)}
+        </div>
+    `;
+}
+
+
+// ===============================
+// Получение текущего пользователя
+// ===============================
+
+async function loadCurrentUser() {
+
+    try {
+
+        const response = await fetch("/users/me");
+
+        if (!response.ok) {
+
+            hideActions();
+
+            return;
+        }
+
+        currentUser = await response.json();
+
+        checkPermissions();
+
+    } catch (error) {
+
+        console.error(error);
+
+        hideActions();
+    }
+}
+
+
+// ===============================
+// Проверка прав
+// ===============================
+
+function checkPermissions() {
+
+    if (!currentUser || !currentNews.author) {
+
+        hideActions();
+
+        return;
+    }
+
+    const isAdmin =
+        currentUser.role === "ADMIN";
+
+    const isAuthor =
+        currentNews.author.id === currentUser.id;
+
+    if (isAdmin || isAuthor) {
+
+        showActions();
+
+    } else {
+
+        hideActions();
+    }
+}
+
+
+// ===============================
+// Показать кнопки
+// ===============================
+
+function showActions() {
+
+    editButton.style.display = "inline-block";
+    deleteButton.style.display = "inline-block";
+
+    editButton.href =
+        `/edit-news.html?id=${currentNews.id}`;
+}
+
+
+// ===============================
+// Скрыть кнопки
+// ===============================
+
+function hideActions() {
+
+    editButton.style.display = "none";
+    deleteButton.style.display = "none";
+}
+
+
+// ===============================
+// Удаление новости
+// ===============================
+
+deleteButton.addEventListener("click", async function () {
 
     const confirmed = confirm(
         "Вы действительно хотите удалить эту новость?"
@@ -71,38 +182,118 @@ deleteButton.addEventListener("click", () => {
         return;
     }
 
-    fetch(`/news/${id}`, {
-        method: "DELETE"
-    })
-        .then(response => {
+    try {
 
-            if (!response.ok) {
-                throw new Error("Не удалось удалить новость");
+        const response = await fetch(
+            `/news/${currentNews.id}`,
+            {
+                method: "DELETE"
             }
+        );
 
-            message.textContent = "Новость успешно удалена";
+        if (response.status === 204) {
 
-            deleteButton.style.display = "none";
+            window.location.href = "/";
 
-            setTimeout(() => {
-                window.location.href = "/";
-            }, 1000);
-        })
-        .catch(error => {
+            return;
+        }
 
-            message.textContent =
-                "Ошибка при удалении новости";
+        if (response.status === 403) {
 
-            console.error(error);
-        });
+            showMessage(
+                "У вас нет прав для удаления этой новости",
+                true
+            );
+
+            return;
+        }
+
+        if (response.status === 404) {
+
+            showMessage(
+                "Новость не найдена",
+                true
+            );
+
+            return;
+        }
+
+        showMessage(
+            "Не удалось удалить новость",
+            true
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "Не удалось подключиться к серверу",
+            true
+        );
+    }
 });
 
 
+// ===============================
+// Форматирование даты
+// ===============================
+
 function formatDate(date) {
 
-    return new Date(date).toLocaleDateString("ru-RU", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric"
-    });
+    if (!date) {
+        return "";
+    }
+
+    return new Date(date).toLocaleString("ru-RU");
 }
+
+
+// ===============================
+// Ошибка
+// ===============================
+
+function showError(text) {
+
+    newsContainer.innerHTML = `
+        <p class="error">
+            ${escapeHtml(text)}
+        </p>
+    `;
+
+    hideActions();
+}
+
+
+// ===============================
+// Сообщение
+// ===============================
+
+function showMessage(text, isError = false) {
+
+    message.textContent = text;
+
+    message.className =
+        isError ? "error" : "success";
+}
+
+
+// ===============================
+// Защита HTML
+// ===============================
+
+function escapeHtml(value) {
+
+    const div = document.createElement("div");
+
+    div.textContent = value ?? "";
+
+    return div.innerHTML;
+}
+
+
+// ===============================
+// Запуск
+// ===============================
+
+loadNews();

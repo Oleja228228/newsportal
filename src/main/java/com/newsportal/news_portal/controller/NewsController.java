@@ -74,7 +74,8 @@ public class NewsController {
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "News created"),
             @ApiResponse(responseCode = "400", description = "Invalid values"),
-            @ApiResponse(responseCode = "404", description = "Category not found")
+            @ApiResponse(responseCode = "404", description = "Category not found"),
+            @ApiResponse(responseCode = "403", description = "Access denied")
     })
     @PostMapping
     public ResponseEntity<NewsResponse> addNews(@Valid @RequestBody NewsRequest request) {
@@ -108,7 +109,8 @@ public class NewsController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "News update"),
             @ApiResponse(responseCode = "400", description = "Invalid id"),
-            @ApiResponse(responseCode = "404", description = "News not found")
+            @ApiResponse(responseCode = "404", description = "News not found"),
+            @ApiResponse(responseCode = "403", description = "Access denied")
     })
     @PutMapping("/{id}")
     public ResponseEntity<NewsResponse> updateNews(@PathVariable("id") Long id

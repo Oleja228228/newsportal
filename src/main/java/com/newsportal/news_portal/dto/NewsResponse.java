@@ -10,6 +10,15 @@ public class NewsResponse {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private List<CategoryResponse> categoryResponses;
+    private UserResponse author;
+
+    public UserResponse getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(UserResponse author) {
+        this.author = author;
+    }
 
     public NewsResponse(){}
 
