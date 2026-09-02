@@ -6,6 +6,8 @@ import com.newsportal.news_portal.entity.User;
 import com.newsportal.news_portal.exception.UserAlreadyExistsException;
 import com.newsportal.news_portal.exception.UserNotFoundException;
 import com.newsportal.news_portal.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -46,5 +48,9 @@ public class UserService {
         String username = authentication.getName();
         return userRepository.findByUsername(username).orElseThrow(() ->
                 new UserNotFoundException("User not found"));
+    }
+
+    public Page<User> getAllUsers(Pageable pageable){
+        return userRepository.findAll(pageable);
     }
 }

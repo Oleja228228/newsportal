@@ -18,11 +18,14 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> {
+                    auth.requestMatchers("/pages/admin/admin.html")
+                            .hasRole("ADMIN");
+
                     auth.requestMatchers(
                             "/",
-                            "/*.html",
-                            "/*.js",
-                            "/*.css",
+                            "/index.html",
+                            "/pages/**",
+                            "/shared/**",
                             "/login",
                             "/swagger-ui.html",
                             "/swagger-ui/**",
@@ -34,6 +37,7 @@ public class SecurityConfig {
 
                     auth.requestMatchers(HttpMethod.POST, "/users/**").permitAll();
                     auth.requestMatchers(HttpMethod.GET, "/users/me").authenticated();
+                    auth.requestMatchers(HttpMethod.GET, "/users").hasRole("ADMIN");
 
                     auth.requestMatchers(HttpMethod.POST, "/news/**")
                             .hasAnyRole("AUTHOR", "ADMIN");
@@ -60,18 +64,22 @@ public class SecurityConfig {
                 })
 
                 .formLogin(form -> form
-                        .loginPage("/login.html")
+                        .loginPage("/pages/login/login.html")
                         .loginProcessingUrl("/login")
                         .defaultSuccessUrl("/", true)
-                        .failureUrl("/login.html?error=true")
+                        .failureUrl("/pages/login/login.html?error=true")
                         .permitAll()
                 )
 
                 .logout(logout -> logout
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login.html?logout=true")
+                        .logoutSuccessUrl("/pages/login/login.html?logout=true")
                         .permitAll()
-                );
+                )
+                .exceptionHandling(exception -> exception
+                        .accessDeniedPage("/pages/error/403.html"));
+
+
 
         return http.build();
     }

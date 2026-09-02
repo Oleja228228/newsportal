@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Новость — News Portal</title>
+
+    <link rel="stylesheet" href="/shared/css/common.css">
+    <link rel="stylesheet" href="/pages/news/news.css">
+</head>
+
+<body>
+
+<div id="header"></div>
+
+<main class="container news-page">
+
+    <div id="message" class="message"></div>
+
+    <article id="newsView" class="news-detail card">
+
+        <div class="news-detail-header">
+
+            <h1 id="newsTitle"></h1>
+
+            <div id="newsMeta" class="news-meta"></div>
+
+        </div>
+
+        <div id="newsCategories" class="categories"></div>
+
+        <div id="newsContent" class="news-detail-content"></div>
+
+        <div id="newsActions" class="news-actions"></div>
+
+    </article>
+
+
+    <section id="newsFormSection" class="card news-form">
+
+        <h1 id="formTitle"></h1>
+
+        <form id="newsForm">
+
+            <div class="form-group">
+
+                <label for="title">
+                    Заголовок
+                </label>
+
+                <input
+                        type="text"
+                        id="title"
+                        class="form-control"
+                        required
+                        maxlength="255"
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="content">
+                    Содержание
+                </label>
+
+                <textarea
+                        id="content"
+                        class="form-control"
+                        required
+                ></textarea>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>
+                    Категории
+                </label>
+
+                <div id="categories" class="category-list">
+                    Загрузка категорий...
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button
+                        type="submit"
+                        class="btn btn-primary"
+                >
+                    Сохранить
+                </button>
+
+                <a
+                        href="/pages/home/index.html"
+                        class="btn btn-secondary"
+                >
+                    Отмена
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<script src="/shared/js/common.js"></script>
+<script src="/pages/news/news.js"></script>
+
+</body>
+</html>

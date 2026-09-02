@@ -1,13 +1,14 @@
 package com.newsportal.news_portal.service;
 
-import com.newsportal.news_portal.entity.Category;
-import com.newsportal.news_portal.entity.News;
-import com.newsportal.news_portal.entity.NewsCategory;
+import com.newsportal.news_portal.entity.*;
 import com.newsportal.news_portal.exception.CategoryNotFoundException;
 import com.newsportal.news_portal.exception.NewsNotFoundException;
+import com.newsportal.news_portal.exception.UserNotFoundException;
 import com.newsportal.news_portal.repository.CategoryRepository;
 import com.newsportal.news_portal.repository.NewsCategoryRepository;
 import com.newsportal.news_portal.repository.NewsRepository;
+import com.newsportal.news_portal.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -17,6 +18,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
@@ -35,8 +39,26 @@ public class NewsServiceTest {
     private CategoryRepository categoryRepository;
     @Mock
     private NewsCategoryRepository newsCategoryRepository;
+    @Mock
+    private UserRepository userRepository;
+    @Mock
+    private Authentication authentication;
     @InjectMocks
     private NewsService newsService;
+
+    void setUp(){
+        String name= "testUser";
+        User user =  new User();
+        when(authentication.getName())
+                .thenReturn("testUser");
+        when(userRepository.findByUsername(name))
+                .thenReturn(Optional.of(user));
+        authentication.setAuthenticated(true);
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(authentication);
+        SecurityContextHolder.setContext(context);
+        user.setRole(Role.ADMIN);
+    }
 
     @Test
     void getNewsById_shouldReturnNews(){
@@ -59,10 +81,18 @@ public class NewsServiceTest {
     }
 
     @Test
-    void getNewsById_shouldReturn400(){
+    void getNewsById_ByZero_shouldReturn400(){
         assertThrows(
                 IllegalArgumentException.class,
                 () -> newsService.getNewsById(0L)
+        );
+    }
+
+    @Test
+    void getNewsById_ByNegative_shouldReturn400(){
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> newsService.getNewsById(-1L)
         );
     }
 
@@ -78,6 +108,7 @@ public class NewsServiceTest {
 
     @Test
     void deleteNews_shouldDeleteNews(){
+        setUp();
         News news =  new News();
         when(newsRepository.findById(5L))
                 .thenReturn(Optional.of(news));
@@ -96,6 +127,7 @@ public class NewsServiceTest {
                 () -> newsService.deleteNewsById(999L)
         );
         verify(newsRepository).findById(999L);
+        verify(newsCategoryRepository, never()).deleteByNews_Id(999L);
     }
 
     @Test
@@ -160,6 +192,7 @@ public class NewsServiceTest {
 
     @Test
     void updateNews_WithoutCategory_shouldUpdateNews(){
+        setUp();
         News oldNews = new News();
         News newNews = new News();
         oldNews.setTitle("Old news");
@@ -178,6 +211,7 @@ public class NewsServiceTest {
 
     @Test
     void updateNews_WithEmptyCategory_shouldUpdateNews(){
+        setUp();
         News oldNews = new News();
         News newNews = new News();
         ReflectionTestUtils.setField(oldNews, "id", 5L);
@@ -197,6 +231,7 @@ public class NewsServiceTest {
 
     @Test
     void updateNews_WithCategory_shouldUpdateNews(){
+        setUp();
         Category category1 = new Category();
         Category category2 = new Category();
         when(categoryRepository.findById(1L))
@@ -226,6 +261,7 @@ public class NewsServiceTest {
 
     @Test
     void updateNews_WithNonExistingCategory_shouldThrowException() {
+        setUp();
         News oldNews = new News();
         News newNews = new News();
 
@@ -251,6 +287,7 @@ public class NewsServiceTest {
 
     @Test
     void savedNewsWithCategory_WithoutCategory_shouldSaveNews(){
+        setUp();
         News news = new News();
         when(newsRepository.save(news))
                 .thenReturn(news);
@@ -261,6 +298,7 @@ public class NewsServiceTest {
 
     @Test
     void savedWithCategory_WithCategory_shouldSaveNews(){
+        setUp();
         News news = new News();
         Category category1 = new Category();
         Category category2 = new Category();
@@ -281,6 +319,7 @@ public class NewsServiceTest {
 
     @Test
     void savedNewsWithCategory_WithNonExistingCategory_shouldThrowException(){
+        setUp();
         when(categoryRepository.findById(999L))
                 .thenReturn(Optional.empty());
         assertThrows(

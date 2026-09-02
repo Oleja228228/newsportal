@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Профиль — News Portal</title>
+
+    <link rel="stylesheet" href="/shared/css/common.css">
+    <link rel="stylesheet" href="/pages/profile/profile.css">
+</head>
+
+<body>
+
+<div id="header"></div>
+
+<main class="container profile-page">
+
+    <div class="profile-card card">
+
+        <div class="profile-header">
+            <div class="avatar" id="avatar"></div>
+
+            <div>
+                <h1 id="username">Загрузка...</h1>
+                <p id="role" class="role-badge"></p>
+            </div>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <div class="profile-info">
+
+            <div class="info-row">
+                <span class="info-label">Имя пользователя</span>
+                <span id="userUsername"></span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Email</span>
+                <span id="email"></span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Роль</span>
+                <span id="userRole"></span>
+            </div>
+
+        </div>
+
+        <div class="profile-actions">
+
+            <a
+                    href="/pages/home/index.html"
+                    class="btn btn-secondary"
+            >
+                На главную
+            </a>
+
+        </div>
+
+    </div>
+
+</main>
+
+<script src="/shared/js/common.js"></script>
+<script src="/pages/profile/profile.js"></script>
+
+</body>
+</html>

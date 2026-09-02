@@ -1,0 +1,32 @@
+.error-page {
+    min-height: calc(100vh - 70px);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 30px;
+}
+
+.error-card {
+    width: min(600px, 100%);
+    text-align: center;
+    padding: 50px 30px;
+}
+
+.error-code {
+    font-size: 90px;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1;
+    margin-bottom: 20px;
+}
+
+.error-card h1 {
+    margin-bottom: 12px;
+}
+
+.error-card p {
+    color: var(--text-secondary);
+    margin-bottom: 30px;
+}

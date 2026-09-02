@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Админ-панель — News Portal</title>
+
+    <link rel="stylesheet" href="/shared/css/common.css">
+    <link rel="stylesheet" href="/pages/admin/admin.css">
+</head>
+
+<body>
+
+<div id="header"></div>
+
+<main class="container admin-page">
+
+    <div class="admin-header">
+        <div>
+            <h1>Админ-панель</h1>
+            <p>Управление пользователями и категориями</p>
+        </div>
+    </div>
+
+    <div id="message" class="message"></div>
+
+
+    <!-- =========================
+         Создание категории
+         ========================= -->
+
+    <section class="card category-form-card">
+
+        <h2>Создать категорию</h2>
+
+        <form id="categoryForm">
+
+            <div class="form-group">
+
+                <label for="categoryName">
+                    Название категории
+                </label>
+
+                <input
+                        type="text"
+                        id="categoryName"
+                        class="form-control"
+                        placeholder="Например: Спорт"
+                        required
+                >
+
+            </div>
+
+            <button
+                    type="submit"
+                    class="btn btn-primary"
+            >
+                Создать категорию
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- =========================
+         Категории
+         ========================= -->
+
+    <section class="card categories-card">
+
+        <div class="section-header">
+
+            <div>
+                <h2>Категории</h2>
+
+                <p>
+                    Управление категориями новостей
+                </p>
+            </div>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table class="categories-table">
+
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Действие</th>
+                </tr>
+                </thead>
+
+                <tbody id="categoriesTable">
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         Пользователи
+         ========================= -->
+
+    <section class="card users-card">
+
+        <div class="section-header">
+
+            <div>
+                <h2>Пользователи</h2>
+
+                <p>
+                    Изменение ролей пользователей
+                </p>
+            </div>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table class="users-table">
+
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Роль</th>
+                    <th>Действие</th>
+                </tr>
+                </thead>
+
+                <tbody id="usersTable">
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <div id="pagination" class="pagination"></div>
+
+</main>
+
+<script src="/shared/js/common.js"></script>
+<script src="/pages/admin/admin.js"></script>
+
+</body>
+</html>

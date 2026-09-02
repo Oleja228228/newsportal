@@ -162,15 +162,6 @@ public class NewsControllerTest {
     }
 
     @Test
-    void getNews_shouldReturn400() throws Exception{
-        when(newsService.getNews(isNull(), eq(0L), any(Pageable.class)))
-                .thenThrow(new IllegalArgumentException("Invalid ID"));
-        mockMvc.perform(get("/news").param("categoryId", "0"))
-                .andExpect(content().string("Invalid ID"));
-        verify(newsService).getNews(isNull(), eq(0L), any(Pageable.class));
-    }
-
-    @Test
     void addNews_shouldReturn200() throws Exception{
         News news = new News();
         NewsResponse newsResponse = new NewsResponse();

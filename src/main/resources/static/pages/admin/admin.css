@@ -1,0 +1,175 @@
+.admin-page {
+    padding: 45px 0;
+}
+
+.admin-header {
+    margin-bottom: 30px;
+}
+
+.admin-header h1 {
+    font-size: 36px;
+    margin-bottom: 8px;
+}
+
+.admin-header p {
+    color: var(--text-secondary);
+}
+
+
+/* =========================
+   Sections
+   ========================= */
+
+.category-form-card,
+.categories-card,
+.users-card {
+    margin-bottom: 30px;
+}
+
+.category-form-card h2 {
+    margin-bottom: 20px;
+}
+
+.category-form-card form {
+    max-width: 600px;
+}
+
+.section-header {
+    margin-bottom: 20px;
+}
+
+.section-header h2 {
+    margin-bottom: 5px;
+}
+
+.section-header p {
+    color: var(--text-secondary);
+}
+
+
+/* =========================
+   Tables
+   ========================= */
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.categories-table,
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.categories-table th,
+.categories-table td,
+.users-table th,
+.users-table td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.categories-table th,
+.users-table th {
+    background: #f9fafb;
+    font-size: 14px;
+}
+
+.categories-table td,
+.users-table td {
+    vertical-align: middle;
+}
+
+
+/* =========================
+   Role select
+   ========================= */
+
+.role-select {
+    min-width: 130px;
+
+    padding: 8px 10px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: white;
+    outline: none;
+}
+
+.role-select:focus {
+    border-color: var(--primary);
+}
+
+
+/* =========================
+   Delete button
+   ========================= */
+
+.delete-category-button {
+    padding: 8px 12px;
+}
+
+
+/* =========================
+   Pagination
+   ========================= */
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+
+    margin-top: 30px;
+}
+
+.page-button {
+    min-width: 40px;
+
+    padding: 9px 12px;
+
+    border: 1px solid var(--border);
+    background: white;
+
+    border-radius: 8px;
+}
+
+.page-button:hover {
+    background: #f3f4f6;
+}
+
+.page-button.active {
+    background: var(--primary);
+    color: white;
+
+    border-color: var(--primary);
+}
+
+
+/* =========================
+   Mobile
+   ========================= */
+
+@media (max-width: 700px) {
+
+    .admin-header h1 {
+        font-size: 30px;
+    }
+
+    .categories-table th,
+    .categories-table td,
+    .users-table th,
+    .users-table td {
+        padding: 10px;
+    }
+
+    .users-table th:nth-child(1),
+    .users-table td:nth-child(1) {
+        display: none;
+    }
+
+    .category-form-card form {
+        max-width: none;
+    }
+}

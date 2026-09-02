@@ -1,15 +1,20 @@
 package com.newsportal.news_portal.controller;
 
 
+import com.newsportal.news_portal.dto.PageResponse;
 import com.newsportal.news_portal.dto.UserRequest;
 import com.newsportal.news_portal.dto.UserResponse;
 import com.newsportal.news_portal.dto.UserRoleRequest;
 import com.newsportal.news_portal.entity.User;
+import com.newsportal.news_portal.mapper.PageMapper;
 import com.newsportal.news_portal.mapper.UserMapper;
 import com.newsportal.news_portal.service.UserService;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -22,10 +27,12 @@ public class UserController {
 
     private final UserService userService;
     private final UserMapper userMapper;
+    private final PageMapper pageMapper;
 
-    public UserController(UserService userService, UserMapper userMapper){
+    public UserController(UserService userService, UserMapper userMapper, PageMapper pageMapper){
         this.userMapper = userMapper;
         this.userService = userService;
+        this.pageMapper = pageMapper;
     }
 
     @ApiResponses({
@@ -60,6 +67,17 @@ public class UserController {
     public ResponseEntity<UserResponse> getCurrentUser(Authentication authentication){
         User user = userService.getCurrentUser(authentication);
         return ResponseEntity.ok(userMapper.toResponse(user));
+    }
+
+    @GetMapping
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Users found")
+    })
+    public PageResponse<UserResponse> getAllUsers(@Parameter(hidden = true)Pageable pageable){
+        Page<User> userPage = userService.getAllUsers(pageable);
+        Page<UserResponse> responsePage = userPage.map(userMapper::toResponse);
+        return pageMapper.toResponse(responsePage);
+
     }
 
 }
